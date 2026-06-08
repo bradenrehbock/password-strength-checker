@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="description" content="Website that checks the strength of a password, scoring it out of 10 points.">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Password Strength Checker</title>
+    <link rel="stylesheet" href="{{url_for ('static', filename = 'style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h1>Password Strength Checker</h1>
+
+        <form method="POST">
+            <input type="password" id="password" name="password" placeholder="Enter Password">
+
+            <label class="checkbox-label">
+                <input type="checkbox" id="show-password">
+                Show Password
+            </label>
+
+            <div class="strength-wrapper">
+                <div class="strength-bar">
+                    <div class="strength-segment"></div>
+                    <div class="strength-segment"></div>
+                    <div class="strength-segment"></div>
+                </div>
+
+                <div class="strength-labels">
+                    <span class="strength-text">weak</span>
+                    <span class="strength-text">medium</span>
+                    <span class="strength-text">strong</span>
+                </div>
+            </div>
+
+            <button type="submit">Check Password</button>
+        </form>
+
+        <div class="results">
+            <p>Score: {{ score }}/10</p>
+            <p>Strength: <span class="{{ label }}">{{ label }}</span></p>
+
+            {% if warnings %}
+            <ul>
+                {% for warning in warnings %}
+                    <li>{{ warning }}</li>
+                {% endfor %}
+            </ul>
+            {% endif %}
+        </div>
+    </div>
+
+    <script>
+        const passwordInput = document.getElementById("password");
+        const showPasswordCheckbox = document.getElementById("show-password");
+        const segments = document.querySelectorAll(".strength-segment");
+        const strengthTexts = document.querySelectorAll(".strength-text");
+
+        function calculateStrength(password) {
+            let score = 0;
+
+            if (password.length >= 8) score += 1;
+            if (password.length >= 12) score += 1;
+            if (password.length >= 16) score += 1;
+            if (password.length >= 20) score += 1;
+
+            if (/[A-Z]/.test(password)) score += 2;
+            if (/[a-z]/.test(password)) score += 1;
+            if (/[0-9]/.test(password)) score += 2;
+            if (/[^a-zA-Z0-9]/.test(password)) score += 2;
+
+            score = Math.max(0, Math.min(score, 10));
+            return score;
+        }
+
+        function updateBar(score) {
+            segments.forEach(segment => {
+                segment.style.background = "var(--Neutral)";
+                segment.style.boxShadow = "none";
+            });
+
+            strengthTexts.forEach(text => {
+                text.style.visibility = "hidden";
+            });
+
+            let color = "var(--Neutral)";
+            let fillCount = 0;
+            let activeLabelIndex = -1;
+
+            if (score === 0) {
+                fillCount = 0;
+                activeLabelIndex = -1;
+            } else if (score <= 3) {
+                color = "var(--weak)";
+                fillCount = 1;
+                activeLabelIndex = 0;
+            } else if (score <= 6) {
+                color = "var(--medium)";
+                fillCount = 2;
+                activeLabelIndex = 1;
+            } else {
+                color = "var(--strong)";
+                fillCount = 3;
+                activeLabelIndex = 2;
+            }
+
+            for (let i = 0; i < fillCount; i++) {
+                segments[i].style.background = color;
+                segments[i].style.boxShadow = `0 0 10px ${color}`;
+            }
+
+            if (activeLabelIndex >= 0) {
+                strengthTexts[activeLabelIndex].style.visibility = "visible";
+                strengthTexts[activeLabelIndex].style.color = color;
+            }
+        }
+
+        passwordInput.addEventListener("input", function() {
+            const password = passwordInput.value;
+
+            if (password === "") {
+                updateBar(0);
+                return;
+            }
+
+            const score = calculateStrength(password);
+            updateBar(score);
+        });
+
+        showPasswordCheckbox.addEventListener("change", function() {
+            passwordInput.type = this.checked ? "text" : "password";
+        });
+
+        updateBar(0);
+    </script>
+</body>
+</html>
