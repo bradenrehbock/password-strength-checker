@@ -29,6 +29,11 @@ A weaker password might show warnings such as:
 - Avoid simple sequences like 1234 or abcd
 - Avoid repeated characters like aaaa or 1111
 
+# Live Demo
+You can observe and utilize the deployed version of this project here:
+
+[Password Strength Checker Live App](https://password-strength-checker-h8ob.onrender.com/)
+
 ## Built With
 - Python
 - Flask
